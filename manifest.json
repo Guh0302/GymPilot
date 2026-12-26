@@ -1,0 +1,26 @@
+{
+  "name": "GymPilot — Treino Inteligente",
+  "short_name": "GymPilot",
+  "description": "Aplicativo PWA mobile-first para registro de treinos, mapas musculares, vídeos de execução, calendário de constância e assistente de academia com IA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
+  "lang": "pt-BR",
+  "categories": ["fitness", "health", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

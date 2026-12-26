@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GymPilot" />
+  <meta name="description" content="GymPilot — PWA mobile-first de treino de academia com mapas musculares, vídeos de execução, calendário de constância e assistente IA." />
+  <title>GymPilot — Treino Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css?v=4" />
+  <!-- Temporariamente sem Service Worker durante desenvolvimento: remove qualquer SW/cache antigo -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      }).catch(function () {});
+    }
+    if ('caches' in window) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
+      }).catch(function () {});
+    }
+  </script>
+</head>
+<body style="background-color:#0B0D12;color:#F8FAFC;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;">
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36">
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF5722"/>
+                <stop offset="100%" stop-color="#FF8A00"/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="11" fill="#151922" stroke="rgba(255,87,34,0.35)" stroke-width="1.3"/>
+            <line x1="8" y1="18" x2="28" y2="18" stroke="url(#logoGrad)" stroke-width="2.8" stroke-linecap="round"/>
+            <rect x="5" y="11.5" width="4.2" height="13" rx="1.6" fill="url(#logoGrad)"/>
+            <rect x="26.8" y="11.5" width="4.2" height="13" rx="1.6" fill="url(#logoGrad)"/>
+            <rect x="10.2" y="14" width="2.6" height="8" rx="1" fill="#FFB74D"/>
+            <rect x="23.2" y="14" width="2.6" height="8" rx="1" fill="#FFB74D"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GymPilot</span>
+          <span id="header-subtitle" class="brand-sub">Hipertrofia • 4x/semana</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-install-pwa" class="icon-btn hidden" title="Instalar App" aria-label="Instalar aplicativo">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <button id="btn-open-wizard" class="pill-btn-sm" title="Sugestão de Treino">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Plano</span>
+        </button>
+        <button id="btn-open-settings" class="icon-btn" title="Configurações e API" aria-label="Configurações">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="main-content">
+      <section id="view-workout" class="view active" aria-label="Tela de Treino"></section>
+      <section id="view-plans" class="view" aria-label="Meus Treinos"></section>
+      <section id="view-assistant" class="view" aria-label="Assistente Virtual IA"></section>
+      <section id="view-calendar" class="view" aria-label="Calendário e Constância"></section>
+    </main>
+
+    <!-- Sticky Rest Timer Dock -->
+    <div id="rest-timer-dock" class="rest-dock" aria-live="polite">
+      <div class="rest-dock-idle" id="rest-idle-bar">
+        <span class="rest-label">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/>
+          </svg>
+          Descanso
+        </span>
+        <div class="rest-presets">
+          <button class="rest-chip" data-rest="60">60s</button>
+          <button class="rest-chip" data-rest="90">90s</button>
+          <button class="rest-chip" data-rest="120">120s</button>
+        </div>
+      </div>
+      <div class="rest-dock-active hidden" id="rest-active-bar">
+        <div class="rest-progress-track">
+          <div id="rest-progress-fill" class="rest-progress-fill"></div>
+        </div>
+        <div class="rest-active-row">
+          <div class="rest-time-group">
+            <span class="rest-status-dot"></span>
+            <span id="rest-countdown" class="rest-countdown">01:30</span>
+          </div>
+          <div class="rest-controls">
+            <button class="rest-ctrl-btn" data-rest-delta="-15">-15s</button>
+            <button class="rest-ctrl-btn" data-rest-delta="15">+15s</button>
+            <button class="rest-ctrl-btn rest-ctrl-stop" id="btn-stop-rest">Pular</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Action Button for AI Coach -->
+    <button id="fab-ai" class="fab-ai above-dock" title="Abrir Assistente IA" aria-label="Abrir Assistente Virtual IA">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
+      </svg>
+      <span>Coach IA</span>
+    </button>
+
+    <!-- Frosted Glass Bottom Navigation Bar -->
+    <nav class="bottom-nav" role="tablist" aria-label="Navegação principal"
+      style="background:rgba(11, 13, 18, 0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+      <button class="nav-item active" data-tab="workout" role="tab" aria-selected="true">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/>
+            <path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+          </svg>
+        </span>
+        <span class="nav-label">Treinar</span>
+      </button>
+      <button class="nav-item" data-tab="plans" role="tab" aria-selected="false">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect class="nav-fill-target" x="3" y="4" width="18" height="16" rx="2.5"/><line x1="8" y1="9" x2="16" y2="9"/>
+            <line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+          </svg>
+        </span>
+        <span class="nav-label">Meus Treinos</span>
+      </button>
+      <button class="nav-item" data-tab="assistant" role="tab" aria-selected="false">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="nav-fill-target" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+          </svg>
+        </span>
+        <span class="nav-label">Assistente IA</span>
+      </button>
+      <button class="nav-item" data-tab="calendar" role="tab" aria-selected="false">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect class="nav-fill-target" x="3" y="4" width="18" height="18" rx="2.5"/>
+            <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="m9 15 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="nav-label">Calendário</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reusable Bottom Sheet / Modal Container -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="modal-content" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script type="module" src="./js/app.js?v=4"></script>
+</body>
+</html>
