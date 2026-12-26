@@ -1,16 +1,16 @@
-const CACHE_NAME = 'gympilot-v3.0.0';
+const CACHE_NAME = 'gympilot-v4.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=3',
+  './css/styles.css?v=4',
   './data/exercises.json',
   './js/svg-assets.js',
   './js/storage.js',
   './js/splits.js',
   './js/calendar.js',
   './js/ai-assistant.js',
-  './js/app.js?v=3',
+  './js/app.js?v=4',
   './assets/icon.svg',
   './assets/icon-maskable.svg'
 ];
@@ -35,7 +35,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first strategy so UI updates always appear immediately, with full offline fallback
+// Network-first: always loads latest version online, falls back to cache offline
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;

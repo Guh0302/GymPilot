@@ -16,19 +16,6 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./css/styles.css?v=4" />
-  <!-- Temporariamente sem Service Worker durante desenvolvimento: remove qualquer SW/cache antigo -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (reg) { reg.unregister(); });
-      }).catch(function () {});
-    }
-    if ('caches' in window) {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (k) { caches.delete(k); });
-      }).catch(function () {});
-    }
-  </script>
 </head>
 <body style="background-color:#0B0D12;color:#F8FAFC;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;">
   <div id="app" class="app-shell">

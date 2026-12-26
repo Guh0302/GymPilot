@@ -173,12 +173,16 @@ async function persist() {
 // Bootstrap & PWA Setup
 // ============================================================================
 async function init() {
-  // Service Worker temporariamente desativado durante desenvolvimento (evita cache antigo)
-  if ('serviceWorker' in navigator) {
+  // Register Service Worker (network-first v4 for instant updates + offline PWA support)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker
-      .getRegistrations()
-      .then((regs) => regs.forEach((r) => r.unregister()))
-      .catch(() => {});
+      .register('./sw.js')
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch((err) => {
+        console.warn('[SW] Registration skipped:', err);
+      });
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
